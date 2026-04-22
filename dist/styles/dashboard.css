@@ -1,0 +1,550 @@
+/* ============================================================================
+   Dashboard Screen Styles
+
+   Extracted from: C:\Users\Admin\Projects\MyPersonalProjects\Chiku_root\ChikuAIDesktop\src\renderer.html
+   Original lines: 150-590
+
+   Description: Dashboard screen styles including header, tabs, session options,
+   session list, credits badge, and menu controls
+   ============================================================================ */
+
+.dashboard {
+    background: #eceff1;
+    color: #1a252f;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 20px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: white;
+    border-bottom: 1px solid #dfe4e8;
+
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logo-small {
+    width: 32px;
+    height: 32px;
+    background: url('../hero_image.png') center/cover;
+    border-radius: 6px;
+
+    position: relative;
+    cursor: pointer;
+}
+
+.logo-small::after {
+    content: attr(data-version);
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2d3748;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 1000;
+    letter-spacing: -0.01em;
+}
+
+.logo-small:hover::after {
+    opacity: 1;
+}
+
+.logo-small::before {
+    content: "";
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-bottom-color: #2d3748;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 1000;
+}
+
+.logo-small:hover::before {
+    opacity: 1;
+}
+
+.app-name {
+    font-weight: 700;
+    font-size: 17px;
+    color: #1a252f;
+    letter-spacing: -0.03em;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+}
+
+.credits-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #2c3e50;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.header-cooldown-timer {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: #fbbf24;
+    font-size: 11px;
+    margin-left: 4px;
+    display: none;
+}
+
+.header-cooldown-timer.show {
+    display: inline;
+}
+
+.credits-icon {
+    width: 12px;
+    height: 12px;
+    background: #fbbf24;
+    border-radius: 50%;
+    position: relative;
+}
+
+.credits-icon::after {
+    content: '$';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 8px;
+    font-weight: bold;
+    color: #1f2937;
+}
+
+.menu-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.menu-btn:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+.collapse-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.collapse-btn:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+.menu-dropdown {
+    display: none;
+    position: fixed;
+    right: 16px;
+    top: 50px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+    z-index: 10000;
+    min-width: 200px;
+}
+
+.menu-dropdown.show {
+    display: block;
+}
+
+.menu-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #f7fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #2d3748;
+    transition: background 0.15s ease;
+    letter-spacing: -0.01em;
+}
+
+.menu-item:hover {
+    background: #f7fafc;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.main-content {
+    display: flex;
+    flex-direction: column;
+
+}
+
+.tabs {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid #dfe4e8;
+}
+
+.tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #546e7a;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+}
+
+.tab:hover {
+    color: #1a252f;
+}
+
+.tab.active {
+    color: #1a252f;
+    border-bottom-color: #2c3e50;
+}
+
+.tab-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+
+}
+
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+}
+
+.session-type-label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    color: #1a252f;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: -0.02em;
+}
+
+.info-icon {
+    width: 16px;
+    height: 16px;
+    background: #a0aec0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+}
+
+.info-icon:hover {
+    background: #718096;
+}
+
+.info-icon::after {
+    content: "10 min free session. 12 min cooldown after use.";
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2d3748;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 1000;
+    letter-spacing: -0.01em;
+}
+
+.free-minutes-badge {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+.free-minutes-badge.exhausted {
+    background: #fce4ec;
+    color: #c62828;
+}
+
+.info-icon:hover::after {
+    opacity: 1;
+}
+
+.info-icon::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #2d3748;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 1000;
+}
+
+.info-icon:hover::before {
+    opacity: 1;
+}
+
+.session-options {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.session-option {
+    flex: 1;
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #dfe4e8;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 14px;
+    text-align: center;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.session-option:hover {
+    border-color: #2c3e50;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.session-option.disabled {
+    background: #f5f7f9;
+    color: #90a4ae;
+    cursor: not-allowed;
+    border-color: #dfe4e8;
+}
+
+.session-option.disabled:hover {
+    border-color: #dfe4e8;
+    box-shadow: none;
+}
+
+.buy-credits-btn {
+    flex: 1;
+    background: #2c3e50;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+}
+
+.buy-credits-btn:hover {
+    background: #1a252f;
+}
+
+.sessions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.session-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #dfe4e8;
+    transition: all 0.15s ease;
+}
+
+.session-item:hover {
+    border-color: #b0bec5;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.session-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.session-avatar {
+    width: 32px;
+    height: 32px;
+    background: #f7fafc;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    color: #718096;
+    font-size: 14px;
+}
+
+.session-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.session-language {
+    background: #2c3e50;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.session-status {
+    font-size: 13px;
+    color: #546e7a;
+    letter-spacing: -0.01em;
+}
+
+.session-date {
+    font-size: 13px;
+    color: #90a4ae;
+    letter-spacing: -0.01em;
+}
+
+.view-all {
+    text-align: center;
+    margin-top: 16px;
+}
+
+.view-all-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: underline;
+    transition: color 0.15s ease;
+    letter-spacing: -0.01em;
+}
+
+.view-all-btn:hover {
+    color: #2d3748;
+}
+
+/* Cooldown notification styles */
+.cooldown-notification {
+    background: #fbbf24;
+    color: #1f2937;
+    padding: 6px 12px;
+    margin: 8px 20px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #f59e0b;
+    max-height: 40px;
+}
+
+.cooldown-notification.show {
+    display: flex;
+}
+
+.cooldown-icon {
+    font-size: 14px;
+}
+
+.cooldown-text {
+    flex: 1;
+}
+
+.cooldown-timer {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    background: #1f2937;
+    color: #fbbf24;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.session-option.cooldown-disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+    border-color: #d1d5db;
+    opacity: 0.6;
+}

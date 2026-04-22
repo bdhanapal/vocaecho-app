@@ -1,0 +1,31 @@
+{
+  "name": "uihost",
+  "version": "3.1.7",
+  "description": "UI Host Service",
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging"
+  },
+  "dependencies": {
+    "@sentry/electron": "^5.0.0",
+    "audiotee": "^0.0.7",
+    "chart.js": "^4.5.1",
+    "chartjs-node-canvas": "^5.0.0",
+    "electron-log": "^5.0.0",
+    "electron-store": "^8.1.0",
+    "electron-updater": "^6.8.3",
+    "highlight.js": "^11.11.1",
+    "katex": "^0.16.28",
+    "marked": "^17.0.1",
+    "marked-highlight": "^2.2.3",
+    "marked-katex-extension": "^5.1.6",
+    "mongodb": "^7.0.0",
+    "node-addon-api": "^8.0.0",
+    "uuid": "^9.0.1"
+  },
+  "author": "UI Host Service",
+  "devDependencies": {
+    "electron": "^41.2.2"
+  }
+}

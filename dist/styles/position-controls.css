@@ -1,0 +1,54 @@
+/**
+ * Window Position Controls
+ * Styles for the position move button and position selector menu
+ */
+
+/* Move Button - Login, Dashboard, Resume, and Activation screens (light background) */
+.login-move-btn,
+.dashboard-move-btn,
+.resume-move-btn,
+.activation-move-btn {
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.login-move-btn:hover,
+.dashboard-move-btn:hover,
+.resume-move-btn:hover,
+.activation-move-btn:hover {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+/* Move Button - Interview screen (dark/transparent background) */
+.interview-move-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+}
+
+.interview-move-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 1);
+}
+
+/* Position menu is now shown as a fullscreen overlay window, no need for inline menu styles */

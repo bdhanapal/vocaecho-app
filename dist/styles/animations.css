@@ -1,0 +1,77 @@
+/* ============================================================================
+   Animation Keyframes
+
+   Extracted from: C:\Users\Admin\Projects\MyPersonalProjects\Chiku_root\ChikuAIDesktop\src\renderer.html
+
+   Description: All @keyframes animations used throughout the application
+   including spin, pulse, blink, and protection screen animations
+   ============================================================================ */
+
+/* Spin Animation - Used for loading spinners */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.spin-animation {
+    animation: spin 1s linear infinite;
+}
+
+/* Pulse Animation - Used for status indicators and connection status */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Blink Animation - Used for cursor effects */
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+/* Protection Screen Animations */
+
+/* Protection Pulse - Logo pulse effect */
+@keyframes protectionPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Protection Shield Glow - Shield border glow effect */
+@keyframes protectionShieldGlow {
+    0%, 100% {
+        border-color: #c8894a;
+        box-shadow: 0 2px 8px rgba(200, 137, 74, 0.2);
+    }
+    50% {
+        border-color: #d4a574;
+        box-shadow: 0 4px 16px rgba(200, 137, 74, 0.4);
+    }
+}
+
+/* Protection Check Bounce - Checkmark entrance effect */
+@keyframes protectionCheckBounce {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* Protection Text Fade - Text pulsing effect */
+@keyframes protectionTextFade {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Protection Countdown Pulse - Countdown number pulse effect */
+@keyframes protectionCountdownPulse {
+    0%, 100% {
+        transform: scale(1);
+        border-color: #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    50% {
+        transform: scale(1.05);
+        border-color: #c8894a;
+        box-shadow: 0 2px 8px rgba(200, 137, 74, 0.3);
+    }
+}

@@ -1,0 +1,491 @@
+/**
+ * Reusable Components
+ *
+ * Original Location: renderer.html lines scattered throughout
+ * Contains: Buttons, inputs, dropdowns, badges, info icons
+ */
+
+/* Buttons */
+.login-btn {
+    width: 100%;
+    background: #2c3e50;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+}
+
+.login-btn:hover {
+    background: #1a252f;
+}
+
+.login-btn:active {
+    transform: scale(0.98);
+}
+
+.menu-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.menu-btn:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+.collapse-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.collapse-btn:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.close-btn:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+.buy-credits-btn {
+    flex: 1;
+    background: #2c3e50;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+}
+
+.buy-credits-btn:hover {
+    background: #1a252f;
+}
+
+.view-all-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: underline;
+    transition: color 0.15s ease;
+    letter-spacing: -0.01em;
+}
+
+.view-all-btn:hover {
+    color: #2d3748;
+}
+
+.continue-btn {
+    width: 100%;
+    max-width: 400px;
+    padding: 8px 18px;
+    background: #2c3e50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+}
+
+.continue-btn:hover {
+    background: #1a252f;
+}
+
+.back-btn {
+    flex: 1;
+    padding: 8px 18px;
+    background: white;
+    border: 1px solid #dfe4e8;
+    border-radius: 8px;
+    color: #1a252f;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+}
+
+.back-btn:hover {
+    background: #f5f7f9;
+    border-color: #b0bec5;
+}
+
+.header-back-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-back-btn:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+.header-close-btn {
+    background: none;
+    border: none;
+    color: #dc2626;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-close-btn:hover {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.activate-btn {
+    flex: 2;
+    padding: 8px 18px;
+    background: #2c3e50;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+}
+
+.activate-btn:hover {
+    background: #1a252f;
+}
+
+/* Button Loading State */
+.btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.btn-loading .btn-text {
+    visibility: hidden;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* For buttons with dark text (like back-btn) */
+.btn-loading.btn-loading-dark::after {
+    border: 2px solid rgba(0, 0, 0, 0.15);
+    border-top-color: #1a252f;
+}
+
+.add-resume-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 24px;
+    background: white;
+    border: 2px dashed #d1d5db;
+    border-radius: 8px;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+}
+
+.add-resume-btn:hover {
+    border-color: #c8894a;
+    color: #c8894a;
+    background: #fffbf0;
+}
+
+.add-resume-btn:hover .plus-icon {
+    background: #c8894a;
+}
+
+/* Dropdown */
+.menu-dropdown {
+    display: none;
+    position: fixed;
+    right: 16px;
+    top: 50px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+    z-index: 1000;
+    min-width: 200px;
+}
+
+.menu-dropdown.show {
+    display: block;
+}
+
+.menu-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #f7fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #2d3748;
+    transition: background 0.15s ease;
+    letter-spacing: -0.01em;
+}
+
+.menu-item:hover {
+    background: #f7fafc;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+/* Badges */
+.credits-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #2c3e50;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.header-cooldown-timer {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: #fbbf24;
+    font-size: 11px;
+    margin-left: 4px;
+    display: none;
+}
+
+.header-cooldown-timer.show {
+    display: inline;
+}
+
+.credits-icon {
+    width: 12px;
+    height: 12px;
+    background: #fbbf24;
+    border-radius: 50%;
+    position: relative;
+}
+
+.credits-icon::after {
+    content: '$';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 8px;
+    font-weight: bold;
+    color: #1f2937;
+}
+
+.beta-badge {
+    background: #fbbf24;
+    color: #1f2937;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 6px;
+}
+
+/* Form Elements */
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1a252f;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+}
+
+.form-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #dfe4e8;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #1a252f;
+    background: white;
+    transition: all 0.15s ease;
+    letter-spacing: -0.01em;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #2c3e50;
+    box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
+}
+
+.checkbox-input {
+    width: 16px;
+    height: 16px;
+    accent-color: #2c3e50;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.checkbox-description {
+    color: #718096;
+    font-size: 13px;
+    margin-left: 6px;
+    letter-spacing: -0.01em;
+}
+
+/* Info Icon */
+.info-icon {
+    width: 16px;
+    height: 16px;
+    background: #a0aec0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+}
+
+.info-icon:hover {
+    background: #718096;
+}
+
+.info-icon::after {
+    content: "10 min free session. 12 min cooldown after use.";
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2d3748;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 1000;
+    letter-spacing: -0.01em;
+}
+
+.info-icon:hover::after {
+    opacity: 1;
+}
+
+.info-icon::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #2d3748;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 1000;
+}
+
+.info-icon:hover::before {
+    opacity: 1;
+}
+
+.plus-icon {
+    width: 20px;
+    height: 20px;
+    background: #9ca3af;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* Container */
+.container {
+    text-align: center;
+    padding: 40px;
+    max-width: 320px;
+    width: 100%;
+}

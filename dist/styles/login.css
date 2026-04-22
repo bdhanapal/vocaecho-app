@@ -1,0 +1,147 @@
+/* ============================================================================
+   Login Screen Styles
+
+   Extracted from: C:\Users\Admin\Projects\MyPersonalProjects\Chiku_root\ChikuAIDesktop\src\renderer.html
+   Original lines: 33-149
+
+   Description: Login screen specific styles including container, header controls,
+   branding elements, and feature list
+   ============================================================================ */
+
+.login-container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #eceff1;
+}
+
+.login-header-controls {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.login-collapse-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.login-collapse-btn:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+#loginScreen {
+    display: none;  /* Hidden by default, JavaScript will show appropriate screen */
+}
+
+#dashboard {
+    display: none;
+}
+
+.container {
+    text-align: center;
+    padding: 40px;
+    max-width: 320px;
+    width: 100%;
+}
+
+.logo {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    border-radius: 14px;
+    background-image: url('../hero_image.png');
+    background-size: cover;
+    background-position: center;
+}
+
+h1 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.subtitle {
+    color: #546e7a;
+    margin-bottom: 40px;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+}
+
+.login-btn {
+    width: 100%;
+    background: #2c3e50;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+}
+
+.login-btn:hover {
+    background: #1a252f;
+}
+
+.login-btn:active {
+    transform: scale(0.98);
+}
+
+.loading {
+    display: none;
+    margin-top: 20px;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #dfe4e8;
+    border-top: 2px solid #2c3e50;
+    border-radius: 50%;
+    margin: 0 auto;
+    animation: spin 1s linear infinite;
+}
+
+.features {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0;
+    font-size: 13px;
+    color: #90a4ae;
+    letter-spacing: -0.01em;
+}
+
+.feature-item::before {
+    content: "✓";
+    color: #2c3e50;
+    margin-right: 8px;
+    font-weight: 600;
+}

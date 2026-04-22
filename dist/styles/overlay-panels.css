@@ -1,0 +1,785 @@
+/**
+ * Overlay Panels — v3 single-window architecture
+ *
+ * All panels (AI response, transcript, position picker, collapsed logo) are
+ * positioned absolutely inside the full-screen transparent overlay window.
+ * Transparent areas pass mouse events through to apps behind via
+ * setIgnoreMouseEvents(true, { forward: true }).
+ *
+ * Hover detection on .ui-panel elements triggers setIgnoreMouseEvents(false)
+ * so clicks land on our UI, not the app behind.
+ */
+
+/* ============================================================================
+   Update Banner — appears BELOW the card wrapper (outside the card border)
+   Positioned via JS to sit directly under the card. Same pattern as Parakeet.
+   ============================================================================ */
+
+#updateBanner {
+    position: fixed;
+    pointer-events: auto;
+    z-index: 600;
+    width: 450px;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 452px; /* default: just below card (card top 20px + card height 420px + 12px gap) */
+    background: rgba(15, 15, 15, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.update-banner-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+}
+
+.update-install-btn {
+    background: white;
+    color: #111;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.update-install-btn:hover {
+    background: rgba(255,255,255,0.85);
+}
+
+.update-skip-btn {
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.update-skip-btn:hover {
+    color: rgba(255,255,255,0.8);
+    border-color: rgba(255,255,255,0.3);
+}
+
+.update-progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+}
+
+.update-progress-fill {
+    height: 100%;
+    background: #f59e0b;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+/* ============================================================================
+   Root overlay setup
+   ============================================================================ */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    /* Full-screen transparent canvas */
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: transparent;
+    /* Default: everything is click-through */
+    pointer-events: none;
+}
+
+/* All visible UI elements opt-in to receiving pointer events */
+.ui-panel {
+    pointer-events: auto;
+}
+
+/* ============================================================================
+   Dashboard / Login panels — fixed-size card on the transparent canvas
+   ============================================================================ */
+
+#uiCardWrapper {
+    display: contents;
+}
+
+.login-container,
+#dashboard,
+#resumeSelectionScreen,
+#sessionActivationScreen,
+#protectionActivationScreen {
+    position: fixed;
+    width: 450px;
+    height: 420px;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 20px;
+    overflow: hidden;
+    pointer-events: auto;
+    z-index: 500;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+}
+
+/* ============================================================================
+   Interview mode — 750×80px header bar
+   ============================================================================ */
+
+.interview-overlay {
+    display: none;
+    position: fixed;
+    width: 750px;
+    height: 80px;
+    pointer-events: none;
+    z-index: 600;
+    overflow: hidden;
+    background: transparent;
+    border-radius: 14px;
+}
+
+.interview-overlay.active {
+    display: flex;
+}
+
+.interview-header,
+.interview-header-content,
+.interview-transcript-bar,
+.interview-ai-response-area {
+    pointer-events: auto;
+}
+
+/* ============================================================================
+   AI Response Panel
+   ============================================================================ */
+
+#aiPanelContainer {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    pointer-events: auto;
+    border-radius: 14px;
+    overflow: hidden;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+#aiPanelContainer.visible {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ============================================================================
+   Transcript Panel
+   ============================================================================ */
+
+#transcriptPanelContainer {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    pointer-events: auto;
+    border-radius: 14px;
+    overflow: hidden;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+#transcriptPanelContainer.visible {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ============================================================================
+   Position overlay — full-screen blurred picker
+   ============================================================================ */
+
+#positionOverlayContainer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    cursor: default;
+}
+
+#positionOverlayContainer.visible {
+    display: flex;
+}
+
+/* ============================================================================
+   Collapsed logo — 48×48 icon
+   ============================================================================ */
+
+#collapsedLogoContainer {
+    display: none;
+    position: fixed;
+    z-index: 9500;
+    pointer-events: auto;
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#collapsedLogoContainer.visible {
+    display: block;
+}
+
+#collapsedLogoContainer .logo-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #c8894a, #a06830);
+    background-size: cover;
+    background-position: center;
+    transition: filter 0.15s ease;
+}
+
+#collapsedLogoContainer .logo-icon:hover {
+    filter: brightness(1.15);
+}
+
+/* ============================================================================
+   AI Panel — Toolbar
+   ============================================================================ */
+
+.ai-panel-toolbar {
+    background: #1a1a1a;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: default;
+    flex-shrink: 0;
+    min-height: 36px;
+}
+
+.ai-panel-opacity-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ai-toolbar-center {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 auto;
+}
+
+.ai-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ai-panel-opacity-label {
+    color: rgba(255,255,255,0.5);
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ai-panel-opacity-slider {
+    width: 60px;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.12);
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+}
+
+.ai-panel-opacity-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #c8894a;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.ai-panel-opacity-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+}
+
+.ai-panel-opacity-value {
+    color: rgba(255,255,255,0.5);
+    font-size: 10px;
+    font-weight: 600;
+    min-width: 28px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Toolbar icon buttons (delete, close) --- */
+.ai-toolbar-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: rgba(255,255,255,0.45);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.ai-toolbar-btn:hover {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.9);
+}
+
+/* Delete button — subtle red on hover */
+.ai-toolbar-btn:first-child:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+/* Close button — subtle hover */
+.ai-toolbar-btn:last-child:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+/* --- Pagination nav buttons --- */
+.ai-panel-nav-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s ease;
+}
+
+.ai-panel-nav-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.08);
+    color: white;
+    border-color: rgba(255,255,255,0.2);
+}
+.ai-panel-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+.ai-panel-page-indicator {
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+    font-weight: 500;
+    min-width: 36px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- AI Panel content area --- */
+.ai-panel-content {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 0;
+    position: relative;
+    color: rgba(255,255,255,0.92);
+    user-select: text;
+    -webkit-user-select: text;
+    background: rgba(17, 17, 17, 0.95);
+}
+.ai-panel-content, .ai-panel-content * {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.ai-panel-content::-webkit-scrollbar { width: 5px; }
+.ai-panel-content::-webkit-scrollbar-track { background: transparent; }
+.ai-panel-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+.ai-panel-content::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+/* Fallback styling for pre/code inside AI panel (mirrors v2 .ai-content styles) */
+.ai-panel-content pre {
+    background: #1a1d23;
+    border: 1px solid #3d4852;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    overflow-x: auto;
+    position: relative;
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', 'Source Code Pro', 'Menlo', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre;
+    tab-size: 4;
+}
+.ai-panel-content pre code {
+    background: transparent;
+    color: #e2e8f0;
+    padding: 0;
+    border: none;
+    font-weight: normal;
+    font-family: inherit;
+    font-size: inherit;
+    white-space: pre;
+}
+.ai-panel-content code {
+    background: rgba(130, 170, 255, 0.12);
+    color: #82aaff;
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(130, 170, 255, 0.2);
+    font-weight: 500;
+}
+.ai-panel-content p { margin: 3px 0 6px 0; line-height: 1.55; }
+.ai-panel-content strong { color: #fbbf24; }
+.ai-panel-content em { color: #a7f3d0; }
+.ai-panel-content h1, .ai-panel-content h2, .ai-panel-content h3, .ai-panel-content h4 { color: #f59e0b; font-weight: 600; }
+.ai-panel-content h1 { font-size: 16px; margin: 14px 0 4px 0; border-bottom: 1px solid rgba(245, 158, 11, 0.15); padding-bottom: 4px; }
+.ai-panel-content h2 { font-size: 14px; margin: 14px 0 4px 0; border-bottom: 1px solid rgba(245, 158, 11, 0.15); padding-bottom: 3px; }
+.ai-panel-content h3 { font-size: 13px; margin: 10px 0 3px 0; color: #fbbf24; }
+.ai-panel-content h4 { font-size: 12px; margin: 8px 0 2px 0; color: #fcd34d; }
+.ai-panel-content ul, .ai-panel-content ol { margin: 2px 0 6px 0; padding-left: 20px; }
+.ai-panel-content li { margin: 1px 0; }
+/* hljs syntax highlighting scoped to AI panel */
+.ai-panel-content .hljs-keyword, .ai-panel-content .hljs-selector-tag, .ai-panel-content .hljs-built_in { color: #c792ea; font-weight: 500; }
+.ai-panel-content .hljs-string, .ai-panel-content .hljs-doctag, .ai-panel-content .hljs-template-variable, .ai-panel-content .hljs-template-tag { color: #c3e88d; }
+.ai-panel-content .hljs-comment, .ai-panel-content .hljs-quote { color: #676e95; font-style: italic; }
+.ai-panel-content .hljs-title, .ai-panel-content .hljs-section { color: #82aaff; font-weight: 500; }
+.ai-panel-content .hljs-type { color: #ffcb6b; font-weight: 500; }
+.ai-panel-content .hljs-number, .ai-panel-content .hljs-literal { color: #f78c6c; }
+.ai-panel-content .hljs-variable, .ai-panel-content .hljs-attr { color: #f78c6c; font-weight: 500; }
+.ai-panel-content .hljs-meta { color: #c792ea; font-style: italic; }
+.ai-panel-content .hljs-punctuation, .ai-panel-content .hljs-operator { color: #89ddff; }
+.ai-panel-content .hljs-regexp { color: #89ddff; }
+.ai-panel-content .hljs-symbol { color: #82aaff; }
+.ai-panel-content .hljs-params { color: #e2e8f0; }
+
+.ai-panel-resize-grip {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    opacity: 0.85;
+    cursor: nwse-resize;
+    padding: 3px;
+    border-radius: 3px;
+    transition: opacity 0.15s;
+}
+
+.ai-panel-resize-grip:hover { opacity: 1; }
+
+/* --- Chat input area --- */
+.ai-chat-input-container {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(17, 17, 17, 0.95);
+    border-top: none;
+    flex-shrink: 0;
+    position: relative;
+    align-items: center;
+}
+
+.ai-chat-input-wrapper { flex: 1; position: relative; }
+.ai-chat-input-wrapper .ai-panel-chat-input { width: 100%; box-sizing: border-box; }
+
+.ai-panel-chat-input {
+    flex: 1;
+    background: #1e1e1e;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: rgba(255,255,255,0.9);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    caret-color: #c8894a;
+    line-height: 1.4;
+}
+
+.ai-panel-chat-input::placeholder { color: rgba(255,255,255,0.25); }
+
+.ai-panel-chat-input:focus {
+    border-color: rgba(200,137,74,0.4);
+    box-shadow: 0 0 0 3px rgba(200,137,74,0.08);
+}
+
+.ai-panel-chat-input.chat-mode-active {
+    border-color: rgba(200,137,74,0.5);
+    box-shadow: 0 0 0 3px rgba(200,137,74,0.1);
+}
+
+.ai-chat-mode-badge {
+    display: none;
+    position: absolute;
+    top: -6px;
+    left: 24px;
+    background: #c8894a;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    z-index: 10;
+}
+
+.ai-chat-mode-badge.visible { display: block; }
+
+
+/* --- Send button --- */
+.ai-panel-chat-send-btn {
+    background: #c8894a;
+    border: none;
+    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    padding: 0;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.ai-panel-chat-send-btn:hover { background: #d4a06a; }
+.ai-panel-chat-send-btn:active { transform: scale(0.95); }
+.ai-panel-chat-send-btn:disabled { background: rgba(200,137,74,0.2); cursor: not-allowed; }
+
+.ai-chat-divider { border-top: 1px solid rgba(255,255,255,0.05); margin: 16px 0 12px 0; }
+
+/* --- Copy buttons --- */
+.ai-copy-btn {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.4);
+    border-radius: 6px;
+    width: 26px; height: 26px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: all 0.15s ease;
+}
+
+.ai-panel-content pre:hover .ai-copy-btn { opacity: 1; }
+.ai-copy-btn:hover { background: rgba(255,255,255,0.12); color: white; }
+.ai-copy-btn.copied { color: #10b981; }
+
+.ai-copy-all-btn {
+    position: sticky;
+    top: 0;
+    float: right;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.4);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+    z-index: 10;
+    transition: all 0.15s ease;
+}
+
+.ai-copy-all-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); border-color: rgba(255,255,255,0.2); }
+.ai-copy-all-btn.copied { color: #10b981; border-color: rgba(16,185,129,0.3); }
+
+/* ============================================================================
+   Transcript Panel inner styles
+   ============================================================================ */
+
+.tp-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 12px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    background: rgba(17, 17, 17, 0.95);
+}
+
+.tp-content::-webkit-scrollbar { width: 4px; }
+.tp-content::-webkit-scrollbar-track { background: transparent; }
+.tp-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+.tp-content::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+
+/* --- Transcript bottom toolbar --- */
+.tp-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 6px;
+    margin: 0;
+    background: rgba(17, 17, 17, 0.95);
+    border-top: none;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+/* --- Auto-scroll / Collapse buttons --- */
+.tp-toolbar-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 3px;
+    transition: all 0.15s ease;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.tp-toolbar-btn:hover {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.9);
+    border-color: rgba(255,255,255,0.18);
+}
+
+.tp-toolbar-btn.active {
+    background: rgba(200,137,74,0.1);
+    border-color: rgba(200,137,74,0.3);
+    color: #d4a06a;
+}
+
+.tp-toolbar-btn.active:hover {
+    background: rgba(200,137,74,0.16);
+    color: #e0b585;
+}
+
+.tp-empty { color: rgba(255,255,255,0.3); font-size: 12px; text-align: center; padding: 24px 0; }
+
+.tp-entry {
+    display: flex; gap: 8px; padding: 4px 0;
+    font-size: 12px; line-height: 1.5;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: white;
+}
+
+.tp-entry:last-child { border-bottom: none; }
+.tp-time { color: rgba(255,255,255,0.3); font-size: 10px; flex-shrink: 0; min-width: 44px; padding-top: 2px; font-family: 'SF Mono', 'Consolas', monospace; }
+.tp-text { color: rgba(255,255,255,0.88); word-break: break-word; }
+.tp-partial { color: rgba(255,255,255,0.4); font-style: italic; }
+.tp-cursor { color: #3b82f6; animation: blink 1s infinite; }
+
+/* ============================================================================
+   Position overlay inner styles
+   ============================================================================ */
+
+.pos-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    cursor: default;
+}
+
+.pos-picker-title {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.pos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 10px;
+    padding: 16px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.pos-dot {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    cursor: pointer !important;
+    transition: all 0.2s ease;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: auto !important;
+}
+
+.pos-dot::after {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    transition: all 0.2s ease;
+}
+
+.pos-dot:hover { background: rgba(200,137,74,0.2); border-color: rgba(200,137,74,0.5); }
+.pos-dot:hover::after { background: rgba(200,137,74,0.7); transform: scale(1.3); }
+
+.pos-dot.active { background: rgba(200,137,74,0.15); border-color: rgba(200,137,74,0.6); }
+.pos-dot.active::after { width: 10px; height: 10px; background: #c8894a; box-shadow: 0 0 10px rgba(200,137,74,0.5); }
+
+.pos-hint { color: rgba(255,255,255,0.7); font-size: 12px; letter-spacing: 0.02em; }
+.pos-hint kbd {
+    display: inline-block; padding: 2px 6px; font-size: 11px;
+    background: rgba(255,255,255,0.15); border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.9);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.pos-shortcuts-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); width: 100%; }
+.pos-shortcuts-title { color: rgba(255,255,255,0.7); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; text-align: center; }
+.pos-shortcuts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; }
+.pos-shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.pos-shortcut-label { color: rgba(255,255,255,0.85); font-size: 11px; white-space: nowrap; }
+.pos-shortcut-keys { display: flex; gap: 2px; flex-shrink: 0; }
+.pos-shortcut-keys kbd {
+    display: inline-block; padding: 1px 5px; font-size: 10px;
+    background: rgba(255,255,255,0.15); border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.9);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
